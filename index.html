@@ -17,7 +17,6 @@
             overflow-x: hidden;
         }
 
-        /* Мягкое космическое сияние сверху */
         .nebula-glow {
             position: fixed;
             top: -140px;
@@ -59,7 +58,6 @@
         }
         .sub { text-align: center; color: #cbd5e1; margin-bottom: 26px; font-size: 15px; max-width: 620px; margin-left: auto; margin-right: auto; }
 
-        /* Карточки с эффектом матового стекла */
         .card {
             background: rgba(30, 41, 59, 0.72);
             backdrop-filter: blur(14px);
@@ -83,6 +81,7 @@
             margin-bottom: 12px;
             box-sizing: border-box;
             transition: border-color 0.2s, box-shadow 0.2s;
+            color-scheme: dark;
         }
         input:focus {
             outline: none;
@@ -187,12 +186,12 @@
 
     <div class="card">
         <div class="row3">
-            <div><label>1. Дата рождения</label><input type="date" id="birthDate" value="1991-05-15"></div>
-            <div><label>2. Время (местное)</label><input type="time" id="birthTime" value="15:00"></div>
+            <div><label>1. Дата рождения</label><input type="text" id="birthDate" value="00.00.0000" maxlength="10" inputmode="numeric" autocomplete="off"></div>
+            <div><label>2. Время (местное)</label><input type="text" id="birthTime" value="00:00" maxlength="5" inputmode="numeric" autocomplete="off"></div>
             <div>
                 <label>3. Город рождения</label>
                 <div class="city-wrap">
-                    <input type="text" id="birthCity" value="Мосты, Гродненская область, BY" data-lat="53.414167" data-lon="24.539167" data-cc="BY" autocomplete="off" placeholder="Начните вводить город...">
+                    <input type="text" id="birthCity" value="" autocomplete="off" placeholder="Начните вводить город...">
                     <div id="birthCityList" class="city-dropdown"></div>
                 </div>
             </div>
@@ -204,11 +203,11 @@
         <div id="currentCityBlock">
             <label>4. Текущий город проживания (для расчета релокации и сфер влияния)</label>
             <div class="city-wrap">
-                <input type="text" id="currentCity" value="Мосты, Гродненская область, BY" data-lat="53.414167" data-lon="24.539167" data-cc="BY" autocomplete="off" placeholder="Где вы живете сейчас...">
+                <input type="text" id="currentCity" value="Гродно, Гродненская область, BY" data-lat="53.669444" data-lon="23.813056" data-cc="BY" autocomplete="off" placeholder="Где вы живете сейчас...">
                 <div id="currentCityList" class="city-dropdown"></div>
             </div>
         </div>
-        <button id="calcBtn" type="button" onclick="runAnalysis()">✦ Пройти диагностику ✦</button>
+        <button id="calcBtn" type="button" onclick="startDiagnosis()">✦ Пройти диагностику ✦</button>
     </div>
 
     <div id="result" style="display:none;">
@@ -254,12 +253,47 @@
 <script src="cities.js"></script>
 <script src="app.js"></script>
 <script>
+const bdInput = document.getElementById("birthDate");
+const btInput = document.getElementById("birthTime");
+
+bdInput.addEventListener("focus", function() { if (this.value === "00.00.0000") this.value = ""; });
+bdInput.addEventListener("blur", function() { if (!this.value.trim()) this.value = "00.00.0000"; });
+bdInput.addEventListener("input", function() {
+    let v = this.value.replace(/\D/g, "").slice(0, 8);
+    if (v.length >= 5) this.value = v.slice(0,2) + "." + v.slice(2,4) + "." + v.slice(4);
+    else if (v.length >= 3) this.value = v.slice(0,2) + "." + v.slice(2);
+    else this.value = v;
+});
+
+btInput.addEventListener("focus", function() { if (this.value === "00:00") this.value = ""; });
+btInput.addEventListener("blur", function() { if (!this.value.trim()) this.value = "00:00"; });
+btInput.addEventListener("input", function() {
+    let v = this.value.replace(/\D/g, "").slice(0, 4);
+    if (v.length >= 3) this.value = v.slice(0,2) + ":" + v.slice(2);
+    else this.value = v;
+});
+
+function startDiagnosis() {
+    const rawDate = bdInput.value.trim();
+    if (!rawDate || rawDate === "00.00.0000" || rawDate.length !== 10) {
+        return alert("Введите дату рождения в формате ДД.ММ.ГГГГ (например: 25.08.1995)");
+    }
+    const parts = rawDate.split(".");
+    const dd = parseInt(parts[0], 10), mm = parseInt(parts[1], 10), yyyy = parseInt(parts[2], 10);
+    if (dd < 1 || dd > 31 || mm < 1 || mm > 12 || yyyy < 1920 || yyyy > 2026) {
+        return alert("Проверьте правильность даты рождения!");
+    }
+    const isoDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
+    const savedDisplay = bdInput.value;
+    bdInput.value = isoDate;
+    runAnalysis().finally(() => { bdInput.value = savedDisplay; });
+}
+
 (function() {
     const canvas = document.getElementById("starfield");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     let w, h, stars = [];
-
     const COLORS = ["#ffffff", "#ffffff", "#fde68a", "#e9d5ff", "#c4b5fd", "#fef08a"];
 
     function resize() {
@@ -285,10 +319,7 @@
             ctx.save();
             ctx.globalAlpha = alpha;
             ctx.fillStyle = s.color;
-            if (s.glow) {
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = s.color;
-            }
+            if (s.glow) { ctx.shadowBlur = 10; ctx.shadowColor = s.color; }
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
             ctx.fill();
