@@ -100,7 +100,7 @@ const RAHU_HOUSE_HUMAN = {
     12: "углубиться в самопознание, психологию, интуицию и духовное развитие, помогая людям находить внутреннюю опору."
 };
 
-const MY_TAPLINK_URL = "https://taplink.cc";
+const MY_TAPLINK_URL = "https://taplink.cc/iryna_kemesh?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZnRzaAVrmItleHRuA2FlbQIxMQBwZG9mAmZkaWQWUSgRWFgmtNnzrf5JFEK6K7wifpRum3NydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp5qhU6U3uI4jZyUlXxZjUggDaEBm_MMPsBs2XybgqykjoAbAMGD9Dldf4oTy_aem_gGUejIgWM49OAvXx3F0e-g";
 
 const MY_SERVICES = [
     {
