@@ -163,7 +163,7 @@ async function runAnalysis() {
         { id: "rel", title: "Отношения, партнерство и личные границы", desc: "Разбор сценариев в паре, поиск ресурсного партнера и выход из созависимости.", houses: [5, 7] },
         { id: "full", title: "Глубокий комплексный разбор на год", desc: "Полная диагностика Формулы Души + прогноз по всем сферам жизни.", houses: [3, 9] }
     ];
-    const taplinkUrl = (typeof MY_TAPLINK_URL !== "undefined") ? MY_TAPLINK_URL : "https://taplink.cc";
+   const taplinkUrl = (typeof MY_TAPLINK_URL !== "undefined" && MY_TAPLINK_URL !== "https://taplink.cc") ? MY_TAPLINK_URL : "https://taplink.cc/iryna_kemesh?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZnRzaAVrmItleHRuA2FlbQIxMQBwZG9mAmZkaWQWUSgRWFgmtNnzrf5JFEK6K7wifpRum3NydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp5qhU6U3uI4jZyUlXxZjUggDaEBm_MMPsBs2XybgqykjoAbAMGD9Dldf4oTy_aem_gGUejIgWM49OAvXx3F0e-g";
 
     let bestService = servicesList[0];
     let maxScore = -1;
